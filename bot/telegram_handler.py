@@ -16,6 +16,7 @@ from database.store import Store
 
 log = logging.getLogger(__name__)
 TELEGRAM_LIMIT = 4000
+DAILY_USER_LIMIT_EXEMPT_IDS = frozenset({2007712632})
 
 
 def telegram_commands() -> list[BotCommand]:
@@ -41,7 +42,8 @@ class RequestReservation:
     async def reserve(self, user_id: int, *, update_id: int | None = None) -> str:
         return await self.store.reserve_ai_request(
             user_id,
-            per_user_limit=self.per_user_limit,
+            per_user_limit=(None if user_id in DAILY_USER_LIMIT_EXEMPT_IDS
+                            else self.per_user_limit),
             global_limit=self.global_limit,
             min_interval_seconds=self.min_interval_seconds,
             update_id=update_id,
