@@ -499,7 +499,7 @@ class Store:
                 "SELECT content FROM memories WHERE user_id=? AND chat_id=? ORDER BY id", (user_id, chat_id))
             return [row[0] for row in await cur.fetchall()]
 
-    async def reserve_ai_request(self, user_id: int, *, per_user_limit: int,
+    async def reserve_ai_request(self, user_id: int, *, per_user_limit: int | None,
                                  global_limit: int, min_interval_seconds: float,
                                  now: float | None = None, update_id: int | None = None) -> str:
         """Atomically reserve one billable request and persistent rate-limit slot."""
@@ -521,7 +521,8 @@ class Store:
                 cursor = await db.execute(
                     "SELECT requests FROM daily_user_usage WHERE user_id=? AND day=?", (user_id, day))
                 user_row = await cursor.fetchone()
-                if user_row is not None and user_row[0] >= per_user_limit:
+                if (per_user_limit is not None and user_row is not None
+                        and user_row[0] >= per_user_limit):
                     await db.rollback()
                     return "user_daily_limit"
 
