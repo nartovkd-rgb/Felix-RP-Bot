@@ -57,4 +57,3 @@ To enable real completions, set `TEST_MODE=false` after configuring and checking
 ```powershell
 .venv\Scripts\python.exe -m unittest discover -s tests -v
 ```
-
